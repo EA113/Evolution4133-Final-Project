@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evolutionary Research Expedition - BIOL4133 Final Project</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --accent: #22d3ee;
+    --accent2: #a78bfa;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --success: #34d399;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    padding: 1.5rem 2rem;
+    border-bottom: 2px solid var(--accent);
+    text-align: center;
+  }
+  header h1 { margin: 0; font-size: 1.8rem; color: var(--accent); }
+  header p { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.95rem; }
+  .container { max-width: 900px; margin: 0 auto; padding: 1.5rem; }
+  .progress-bar {
+    height: 8px;
+    background: #334155;
+    border-radius: 4px;
+    margin: 1rem 0 1.5rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+  .stage {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.2rem;
+    border-left: 4px solid var(--accent);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .stage h2 { margin-top: 0; color: var(--accent); font-size: 1.3rem; }
+  .stage.hidden { display: none; }
+  button, .btn {
+    background: var(--accent);
+    color: #0f172a;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: transform 0.1s, background 0.2s;
+  }
+  button:hover { background: #67e8f9; transform: translateY(-1px); }
+  button.secondary { background: var(--accent2); color: white; }
+  .insight-card {
+    background: #334155;
+    border-radius: 10px;
+    padding: 1rem;
+    margin: 0.8rem 0;
+    border-left: 4px solid var(--accent2);
+    cursor: pointer;
+  }
+  .insight-card h3 { margin: 0 0 0.4rem; color: var(--accent2); font-size: 1.05rem; }
+  .insight-card .moment { font-style: italic; color: var(--muted); font-size: 0.9rem; }
+  .sources { font-size: 0.85rem; color: var(--muted); margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #334155; }
+  .complete-banner {
+    text-align: center;
+    padding: 2rem;
+    background: linear-gradient(135deg, #064e3b, #065f46);
+    border-radius: 12px;
+    margin: 1rem 0;
+    display: none;
+  }
+  .complete-banner.show { display: block; }
+  footer { text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.8rem; }
+  .edit-note {
+    background: #422006;
+    color: #fdba74;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧬 Evolutionary Research Expedition</h1>
+  <p>BIOL4133 Final Project · Interactive journey through a primary research article and personal learning points</p>
+</header>
+
+<!-- <div class="container">
+  <div class="edit-note">
+    <strong>Customize this game:</strong> Open the HTML file in a text editor and edit the <code>storyData</code> and <code>learningPoints</code> objects near the bottom of the script. All text content is there so you can plug in your paper and your five personal insights.
+  </div> -->
+
+  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+  <!-- Stages will be injected here -->
+  <div id="game-area"></div>
+
+  <div class="complete-banner" id="complete">
+    <h2 style="color:#34d399; margin-top:0;">Congratulations! Expedition Complete!</h2>
+    <p>You have walked through the full scientific story and found my personal learning points.</p>
+    <p>I hope this interactive HTML click through has given you a basic understanding of the what we have recently learned about the Great Pacific garbage patch. Below I have attached the link to the article itself. Thank you.</p>
+    <p>https://www.nature.com/articles/s41559-023-01997-y#citeas</p>
+  </div>
+
+  <div class="sources" id="sources"></div>
+</div>
+
+<footer>
+  Created as a creative project by Ethan Antle for BIOL4133 Evolution · Five personal learning points + primary research article story
+</footer>
+
+<script>
+// ============================================================
+// CUSTOMIZE THESE TWO OBJECTS WITH YOUR PAPER AND LEARNING POINTS
+// ============================================================
+
+const paper = {
+  title: "Extent and reproduction of coastal species on plastic debris in the North Pacific Subtropical Gyre",
+  authors: "Haram, L.E. et al.",
+  year: "2023",
+  citation: "Haram, L.E., Carlton, J.T., Centurioni, L. et al. Extent and reproduction of coastal species on plastic debris in the North Pacific Subtropical Gyre. Nat Ecol Evol 7, 687–697 (2023). https://doi.org/10.1038/s41559-023-01997-y",
+  secondary: "Second source citation (review, textbook chapter, or another paper)."
+};
+
+const storyStages = [
+  {
+    id: "question",
+    title: "1. How 'dead' is the Pacific garbage patch really?",
+    content: `For decades we believed the floating debris in the North Pacific Gyre was adversely effecting the health of the Palegic and marine ecosystems, but how badly and to what extent?<br><br>
+              <em>For example: Whales and sharks caught in nets, sea turtles with plastic straws in their nose, and seal choking on plastic bottles.</em><br><br>
+              <strong>But has life been beaten by human pollution, or has life found a way to thrive?`
+  },
+  {
+    id: "hypothesis",
+    title: "2. Hypothesis & Predictions",
+    content: `The open ocean is already a harsh environment, could floating trash allow coastal species to survive the open ocean??<br><br>
+              <strong>Hypothesis:</strong> Could these floating garbage rafts allow coastal species to survive adrift or would it be taken over by Pelagic(open ocean) species?<br>
+              <strong>Their Prediction:</strong> If it can, we should still see floating debris from the 2011 Japanese tsunami, as well as coastal Japanese species still living on these rafts. If not, the debris should mostly have Palegic species.`
+  },
+  {
+    id: "methods",
+    title: "3. Methods",
+    content: `In order to test their hypothesis, they needed to collect floating plastic items from the Gyre and see if anything survived. <br><br>
+              <strong>Collection:</strong> During a NGO funded ocean cleanup aboard the Maersk Transporter the crew collected 105 floating debris, ranging from bottles, buoys,nets and "wildcards". They categorized the debris, preserved any visible specimens, and later examined them back on shore.<br>
+              <strong>Analysis:</strong> The preserved samples were classified by either coastal or pelagic, checked for reproductive activity, richness and community composition by debris type.`
+  },
+  {
+    id: "results",
+    title: "4. So what's the verdict?",
+    content: `It turns out one species trash is another species free real-estate.<br><br>
+              <strong>Results:</strong> Of the 105 plastic item examined 98% had biofouling. Of thhe 46 invertebrate taxa, 37 were coastal(mostly Japanese origin) vs. only 9 pelagic, that is 80%! They also found evidence of coastal species reproduction, and increasing coastal species diversity.<br>
+              <strong>So were they right?:</strong> Not quite. It turns out life is a little more tenacious than they thought.`
+  },
+  {
+    id: "conclusion",
+    title: "5. Take aways",
+    content: `Coastal species are no longer just transients in the open ocean any more. Because of floating plastics, coastal species now have a foothold.<br><br>
+              <strong>Quote from the Authors:</strong> “With plastic pollution waste generation and inputs to the ocean expected to exponentially increase over the next few decades, a steady source of substrate may sustain the neopelagic as a persistent community.” (Haram et al., 2023)<br>
+              <strong>Why does it matter?:</strong> This shows that life might not be as fragile as we once thought. Just because something is harmful to us or one species, it doesn't mean life can't find a use for it.`
+  }
+];
+
+const learningPoints = [
+  {
+    title: "Learning Point 1: Life is tenacious",
+    moment: "I was amazed a coastal species that evolved in a completely different environment was not only able to survive but thrive, all because one small piece of plastic.",
+    explanation: "With the addition of one new variable in the environment, something as simple as a piece of plastic, a whole new niche opened up for a species that until then had no way of surviving."
+  },
+  {
+    title: "Learning Point 2: A new community is forming is the open ocean.",
+    moment: "After finding out not only did the coastal species survive on the plastic rafts, they thrived.",
+    explanation: "Finding out that the coastal communties were actually increasing in diversity made me feel like we are watching the beginning of a brand new ecosystem. One that has plastic waste as a major contributer."
+  },
+  {
+    title: "Learning Point 3: Without reproduction, no community can survive long-term.",
+    moment: "This debris had been adrift for years, it is very unlikely that it picked up enough new hitch-hikers to replace a non-breeding population.",
+    explanation: "Because this debris had been at sea for so long with no shore contact you would expect the palegic species to slowly take over and out compete debris with coastal species that cannot reproduce. Instead they found that the coastal species outnumbered the palegic species 4-to-1. The only reasonable explanation I can think of would be that the coastal species are able to reproduce."
+  },
+  {
+    title: "Learning Point 4: This is likely only the beginning.",
+    moment: "The community is increasing in biological diversity, and humans aren't likely to stop making plastics anytime soon.",
+    explanation: "With an increase in community bio-divserity and with an expanding habitat, who knows what new niches will emerge."
+  },
+  {
+    title: "Learning Point 5: The term garbage is a little anthropocentric",
+    moment: "When I read that the only reason the coastal species survived was because the plastic rafts never sunk.",
+    explanation: "I realized that just because we can't find a use for something, doesn't mean Nature can't. To another species a piece of plastic might just be a new niche."
+  }
+];
+
+// ============================================================
+// GAME LOGIC (you generally don't need to edit below this line)
+// ============================================================
+
+let currentStage = 0;
+const totalStages = storyStages.length + 1; // stages + insights section
+
+function render() {
+  const area = document.getElementById("game-area");
+  area.innerHTML = "";
+
+  if (currentStage < storyStages.length) {
+    const stage = storyStages[currentStage];
+    const div = document.createElement("div");
+    div.className = "stage";
+    div.innerHTML = `
+      <h2>${stage.title}</h2>
+      <div>${stage.content}</div>
+      <div style="margin-top:1.2rem;">
+        <button onclick="nextStage()">Continue Expedition →</button>
+      </div>
+    `;
+    area.appendChild(div);
+    } else if (currentStage === storyStages.length) {
+    const div = document.createElement("div");
+    div.className = "stage";
+    div.innerHTML = `<h2>Personal Learning Points</h2>
+      <p>These are the five moments where my understanding deepened. Click each card to expand.</p>`;
+
+    learningPoints.forEach((lp) => {
+      const card = document.createElement("div");
+      card.className = "insight-card";
+      card.innerHTML = `
+        <h3>${lp.title}</h3>
+        <div class="moment">${lp.moment}</div>
+        <div class="explanation" style="display:none; margin-top:0.6rem;">${lp.explanation}</div>
+      `;
+      card.onclick = () => {
+        const exp = card.querySelector(".explanation");
+        exp.style.display = exp.style.display === "none" ? "block" : "none";
+      };
+      div.appendChild(card);
+    });
+
+    // Add the button without destroying the cards
+    const buttonWrap = document.createElement("div");
+    buttonWrap.style.marginTop = "1.2rem";
+    const btn = document.createElement("button");
+    btn.textContent = "Complete Expedition";
+    btn.onclick = finish;
+    buttonWrap.appendChild(btn);
+    div.appendChild(buttonWrap);
+
+    area.appendChild(div);
+  }
+
+  // Progress
+  const progress = Math.min(100, (currentStage / totalStages) * 100);
+  document.getElementById("progress").style.width = progress + "%";
+
+  // Sources (always visible at bottom)
+  document.getElementById("sources").innerHTML = `
+    <strong>Sources</strong><br>
+    Primary research article: ${paper.citation}<br>
+    <!--Additional source: ${paper.secondary}-->
+  `;
+}
+
+function nextStage() {
+  currentStage++;
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function finish() {
+  currentStage++;
+  document.getElementById("game-area").innerHTML = "";
+  document.getElementById("complete").classList.add("show");
+  document.getElementById("progress").style.width = "100%";
+}
+
+// Start
+render();
+</script>
+</body>
+</html>
